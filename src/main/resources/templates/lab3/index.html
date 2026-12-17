@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{lab3/layout/main-layout :: layout(~{::title}, ~{::main})}">
+  <head>
+    <title>Lab 3 - Thymeleaf &amp; Stream API</title>
+  </head>
+  <body>
+    <main class="container py-4 flex-grow-1">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="fw-bold text-primary mb-0">Lab 3: Thymeleaf &amp; Stream API</h3>
+        <span class="text-muted">Hôm nay: <strong th:text="${#temporals.format(today, 'dd/MM/yyyy')}"></strong></span>
+      </div>
+
+      <!-- THỐNG KÊ NHANH TỪ STREAM API -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-4">
+          <div class="card border-0 shadow-sm p-3">
+            <span class="text-muted small">Tổng số gói tư vấn</span>
+            <h4 class="fw-bold mb-0" th:text="${#lists.size(packages)}">0</h4>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card border-0 shadow-sm p-3">
+            <span class="text-muted small">Số gói đang mở (Stream filter)</span>
+            <h4 class="fw-bold text-success mb-0" th:text="${openCount}">0</h4>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card border-0 shadow-sm p-3">
+            <span class="text-muted small">Tổng giá trị danh mục (Stream reduce)</span>
+            <h4 class="fw-bold text-primary mb-0" th:text="${#numbers.formatDecimal(totalValue, 0, 'POINT', 0, 'COMMA')} + ' đ'">0 đ</h4>
+          </div>
+        </div>
+      </div>
+
+      <!-- BẢNG DANH SÁCH THỰC HÀNH th:each, st.*, th:switch, th:classappend -->
+      <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-primary">
+              <tr>
+                <th>STT</th>
+                <th>Tên gói tư vấn</th>
+                <th>Danh mục</th>
+                <th class="text-end">Học phí</th>
+                <th class="text-center">Thời lượng</th>
+                <th class="text-center">Ngày mở</th>
+                <th class="text-center">Trạng thái</th>
+                <th class="text-center">Ghi chú vòng lặp</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="p, st : ${packages}" th:classappend="${p.status == 'CLOSED'} ? 'table-secondary text-muted' : (${p.isVip()} ? 'table-warning' : '')">
+                <td th:text="${st.count}">1</td>
+                <td>
+                  <span class="fw-semibold" th:text="${p.name}">Tên gói</span>
+                  <span th:if="${p.isVip()}" class="badge bg-danger ms-1">VIP</span>
+                </td>
+                <td th:text="${p.categoryName}">Loại</td>
+                <td class="text-end fw-semibold" th:text="${#numbers.formatDecimal(p.price, 0, 'POINT', 0, 'COMMA')} + ' đ'">0 đ</td>
+                <td class="text-center" th:text="${p.durationMinutes + ' phút'}">60 phút</td>
+                <td class="text-center" th:text="${#temporals.format(p.openDate, 'dd/MM/yyyy')}">01/01/2026</td>
+                <td class="text-center" th:switch="${p.status}">
+                  <span th:case="'ACTIVE'" class="badge bg-success">Đang mở</span>
+                  <span th:case="'LOW_SLOT'" class="badge bg-warning text-dark">Sắp hết chỗ</span>
+                  <span th:case="'CLOSED'" class="badge bg-secondary">Đã đóng</span>
+                  <span th:case="*" class="badge bg-dark">Khác</span>
+                </td>
+                <td class="text-center small">
+                  <span th:if="${st.first}" class="badge bg-info text-dark">Cao nhất (First)</span>
+                  <span th:if="${st.last}" class="badge bg-light text-dark border">Thấp nhất (Last)</span>
+                  <span th:if="${!st.first and !st.last}" th:text="${st.odd ? 'Dòng lẻ' : 'Dòng chẵn'}"></span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>
