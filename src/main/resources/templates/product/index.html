@@ -1,0 +1,141 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Quản Lý Sản Phẩm</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 20px;
+      }
+      .error {
+        color: red;
+        font-size: 13px;
+      }
+      .success {
+        color: green;
+        font-weight: bold;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        margin-top: 10px;
+      }
+      th,
+      td {
+        border: 1px solid #999;
+        padding: 6px 10px;
+        text-align: left;
+      }
+    </style>
+  </head>
+  <body>
+    <h3>QUẢN LÝ SẢN PHẨM</h3>
+
+    <!-- Thông báo -->
+    <p class="success" th:if="${success != null}" th:text="${success}"></p>
+    <p class="error" th:if="${error != null}" th:text="${error}"></p>
+
+    <!-- 1. FORM NHẬP LIỆU -->
+    <form th:object="${product}" method="post">
+      <!-- Giữ trạng thái bảng khi form bị lỗi validation -->
+      <input type="hidden" name="min" th:value="${min}" />
+      <input type="hidden" name="max" th:value="${max}" />
+      <input type="hidden" name="sort" th:value="${sort}" />
+      <input type="hidden" name="dir" th:value="${dir}" />
+      <input type="hidden" name="page" th:value="${pageData.number}" />
+
+      <div>
+        <label>Mã sản phẩm:</label><br />
+        <input type="text" th:field="*{id}" />
+        <span class="error" th:errors="*{id}"></span>
+      </div>
+      <br />
+
+      <div>
+        <label>Tên sản phẩm:</label><br />
+        <input type="text" th:field="*{name}" />
+        <span class="error" th:errors="*{name}"></span>
+      </div>
+      <br />
+
+      <div>
+        <label>Đơn giá:</label><br />
+        <input type="number" step="any" th:field="*{price}" />
+        <span class="error" th:errors="*{price}"></span>
+      </div>
+      <br />
+
+      <div>
+        <label>Ngày nhập:</label><br />
+        <input type="date" th:field="*{createDate}" />
+        <span class="error" th:errors="*{createDate}"></span>
+      </div>
+      <br />
+
+      <button type="submit" th:formaction="@{/product/create}">Create</button>
+      <button type="submit" th:formaction="@{/product/update}">Update</button>
+      <a th:href="@{/product/index}"><button type="button">Reset</button></a>
+    </form>
+
+    <hr />
+
+    <!-- 2. TÌM KIẾM THEO KHOẢNG GIÁ -->
+    <form th:action="@{/product/index}" method="get">
+      <input type="hidden" name="sort" th:value="${sort}" />
+      <input type="hidden" name="dir" th:value="${dir}" />
+
+      Giá từ: <input type="number" step="any" name="min" th:value="${min}" /> Đến: <input type="number" step="any" name="max" th:value="${max}" />
+      <button type="submit">Tìm kiếm</button>
+      <a th:href="@{/product/index}">Bỏ lọc</a>
+    </form>
+
+    <!-- 3. BẢNG DANH SÁCH + SẮP XẾP CỘT -->
+    <table>
+      <thead>
+        <tr>
+          <th>
+            <a th:href="@{/product/index(min=${min}, max=${max}, sort='id', dir=${sort == 'id' and dir == 'asc' ? 'desc' : 'asc'}, page=0)}"> MÃ SP </a>
+          </th>
+          <th>
+            <a th:href="@{/product/index(min=${min}, max=${max}, sort='name', dir=${sort == 'name' and dir == 'asc' ? 'desc' : 'asc'}, page=0)}"> TÊN SP </a>
+          </th>
+          <th>
+            <a th:href="@{/product/index(min=${min}, max=${max}, sort='price', dir=${sort == 'price' and dir == 'asc' ? 'desc' : 'asc'}, page=0)}"> ĐƠN GIÁ </a>
+          </th>
+          <th>
+            <a th:href="@{/product/index(min=${min}, max=${max}, sort='createDate', dir=${sort == 'createDate' and dir == 'asc' ? 'desc' : 'asc'}, page=0)}"> NGÀY NHẬP </a>
+          </th>
+          <th>Thao tác</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr th:each="p : ${pageData.content}">
+          <td th:text="${p.id}"></td>
+          <td th:text="${p.name}"></td>
+          <td th:text="${p.price}"></td>
+          <td th:text="${#temporals.format(p.createDate, 'dd-MM-yyyy')}"></td>
+          <td>
+            <a th:href="@{/product/edit/{id}(id=${p.id}, min=${min}, max=${max}, sort=${sort}, dir=${dir}, page=${pageData.number})}"> Edit </a>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- 4. PHÂN TRANG -->
+    <div th:if="${pageData.totalPages > 0}" style="margin-top: 10px">
+      Trang <b th:text="${pageData.number + 1}"></b> / <b th:text="${pageData.totalPages}"></b>
+      &nbsp;|&nbsp;
+
+      <a th:if="${!pageData.first}" th:href="@{/product/index(min=${min}, max=${max}, sort=${sort}, dir=${dir}, page=${pageData.number - 1})}"> Trước </a>
+
+      <span th:each="i : ${#numbers.sequence(0, pageData.totalPages - 1)}">
+        &nbsp;
+        <a th:href="@{/product/index(min=${min}, max=${max}, sort=${sort}, dir=${dir}, page=${i})}" th:text="${i + 1}" th:style="${i == pageData.number} ? 'font-weight:bold; color:red;' : ''"> </a>
+      </span>
+
+      &nbsp;
+      <a th:if="${!pageData.last}" th:href="@{/product/index(min=${min}, max=${max}, sort=${sort}, dir=${dir}, page=${pageData.number + 1})}"> Sau </a>
+    </div>
+  </body>
+</html>
