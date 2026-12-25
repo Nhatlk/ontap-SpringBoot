@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{/lab3/layout/main-layout :: layout(~{::title}, ~{::main})}">
+  <head>
+    <title>Lab 5 - Spring Bean, @SessionScope &amp; CookieService</title>
+  </head>
+  <body>
+    <main class="container py-4 flex-grow-1">
+      <h3 class="fw-bold text-primary mb-3">Lab 5: Spring Bean, @SessionScope &amp; CookieService</h3>
+
+      <div th:if="${msg}" class="alert alert-info py-2" th:text="${msg}"></div>
+      <div th:if="${notifyMsg}" class="alert alert-success py-2" th:text="${notifyMsg}"></div>
+
+      <div class="row g-4">
+        <!-- CỘT TRÁI: DANH SÁCH GÓI TƯ VẤN -->
+        <div class="col-lg-7">
+          <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-primary text-white fw-semibold">1. Danh sách gói tư vấn (WorkshopRepo &amp; @Qualifier)</div>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Gói tư vấn</th>
+                    <th class="text-end">Học phí</th>
+                    <th class="text-center">Còn chỗ</th>
+                    <th class="text-end">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr th:each="ws : ${workshops}">
+                    <td class="fw-semibold" th:text="${ws.name}">Tên gói</td>
+                    <td class="text-end" th:text="${#numbers.formatDecimal(ws.price, 0, 'POINT', 0, 'COMMA')} + ' đ'">0 đ</td>
+                    <td class="text-center">
+                      <span class="badge" th:classappend="${ws.remainingSlots > 0} ? 'bg-success' : 'bg-secondary'" th:text="${ws.remainingSlots}">0</span>
+                    </td>
+                    <td class="text-end text-nowrap">
+                      <a th:href="@{/lab5/cart/add/{id}(id=${ws.id})}" class="btn btn-outline-primary btn-sm">Chọn gói</a>
+                      <form th:action="@{/lab5/register/{id}(id=${ws.id})}" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-success btn-sm">Đăng ký ngay</button>
+                      </form>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- ĐĂNG NHẬP GIẢ LẬP: COOKIE & SESSION -->
+          <div class="card border-0 shadow-sm p-3">
+            <h6 class="fw-bold mb-2">2. Test HttpSession &amp; CookieService (Remember Me)</h6>
+            <div th:if="${currentUser}" class="d-flex justify-content-between align-items-center alert alert-success py-2 mb-0">
+              <span>Đang đăng nhập (Session): <strong th:text="${currentUser}"></strong></span>
+              <a th:href="@{/lab5/logout}" class="btn btn-outline-danger btn-sm">Đăng xuất</a>
+            </div>
+            <form th:unless="${currentUser}" th:action="@{/lab5/login}" method="post" class="row g-2 align-items-center">
+              <div class="col-sm-6">
+                <input type="text" name="username" class="form-control form-control-sm" th:value="${rememberedUser}" placeholder="Nhập tên / email sinh viên..." />
+              </div>
+              <div class="col-sm-3 form-check ps-4">
+                <input class="form-check-input" type="checkbox" name="remember" value="true" id="rememberChk" th:checked="${!#strings.isEmpty(rememberedUser)}" />
+                <label class="form-check-label small" for="rememberChk">Remember me</label>
+              </div>
+              <div class="col-sm-3">
+                <button type="submit" class="btn btn-primary btn-sm w-100">Đăng nhập</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- CỘT PHẢI: GIỎ HÀNG @SessionScope (KHÔNG QUANTITY) -->
+        <div class="col-lg-5">
+          <div class="card border-0 shadow-sm">
+            <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+              <span class="fw-semibold">3. Giỏ gói tư vấn (@SessionScope)</span>
+              <span class="badge bg-warning text-dark" th:text="${cartCount + ' gói'}">0 gói</span>
+            </div>
+            <div class="card-body">
+              <div th:if="${cartCount == 0}" class="text-muted text-center py-4">Chưa có gói tư vấn nào trong phiên làm việc này.</div>
+
+              <ul th:if="${cartCount > 0}" class="list-group list-group-flush mb-3">
+                <li th:each="item : ${cartItems}" class="list-group-item d-flex justify-content-between align-items-center px-0">
+                  <div>
+                    <div class="fw-semibold small" th:text="${item.name}">Tên gói</div>
+                    <div class="text-primary small" th:text="${#numbers.formatDecimal(item.price, 0, 'POINT', 0, 'COMMA')} + ' đ'">0 đ</div>
+                  </div>
+                  <a th:href="@{/lab5/cart/remove/{id}(id=${item.packageId})}" class="btn btn-outline-danger btn-sm">Xóa</a>
+                </li>
+              </ul>
+
+              <div th:if="${cartCount > 0}" class="d-flex justify-content-between border-top pt-3 mb-3">
+                <span class="fw-bold">Tổng học phí (Stream reduce):</span>
+                <span class="fw-bold text-danger" th:text="${#numbers.formatDecimal(cartTotal, 0, 'POINT', 0, 'COMMA')} + ' đ'">0 đ</span>
+              </div>
+
+              <a th:if="${cartCount > 0}" th:href="@{/lab5/cart/clear}" class="btn btn-outline-secondary btn-sm w-100">Xóa toàn bộ giỏ</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>
