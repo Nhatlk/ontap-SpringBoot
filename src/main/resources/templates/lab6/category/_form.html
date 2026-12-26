@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+  <body>
+    <div th:fragment="form" class="card border-0 shadow-sm">
+      <div class="card-header bg-primary text-white fw-semibold" th:text="${item.id == null} ? 'Thêm loại tư vấn mới' : 'Cập nhật loại tư vấn #' + ${item.id}">Form Loại tư vấn</div>
+      <div class="card-body">
+        <form th:action="@{/lab6/category/save}" th:object="${item}" method="post">
+          <!-- Giữ ID ẩn để JPA biết khi nào UPDATE -->
+          <input type="hidden" th:field="*{id}" />
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Tên loại tư vấn</label>
+            <input type="text" th:field="*{name}" class="form-control" placeholder="VD: Định hướng nghề nghiệp IT" />
+            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary btn-sm" th:text="${item.id == null} ? 'Thêm mới' : 'Cập nhật'">Lưu</button>
+            <a th:href="@{/lab6/category}" class="btn btn-outline-secondary btn-sm">Làm mới</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </body>
+</html>

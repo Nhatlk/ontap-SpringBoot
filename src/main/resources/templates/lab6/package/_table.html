@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+  <body>
+    <div th:fragment="table" class="card border-0 shadow-sm">
+      <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+        <span class="fw-semibold">Danh sách Gói tư vấn</span>
+        <span class="badge bg-info text-dark" th:text="'Tổng: ' + ${pageData.totalElements} + ' gói'">Tổng: 0 gói</span>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+          <thead class="table-light">
+            <tr>
+              <th>
+                <a class="text-decoration-none text-dark" th:href="@{/lab6/package(page=0, sortBy='id', dir=${sortBy == 'id' ? reverseDir : 'asc'})}"> ID <span th:if="${sortBy == 'id'}" th:text="${dir == 'asc' ? '▲' : '▼'}"></span> </a>
+              </th>
+              <th>
+                <a class="text-decoration-none text-dark" th:href="@{/lab6/package(page=0, sortBy='name', dir=${sortBy == 'name' ? reverseDir : 'asc'})}"> Tên gói &amp; Loại <span th:if="${sortBy == 'name'}" th:text="${dir == 'asc' ? '▲' : '▼'}"></span> </a>
+              </th>
+              <th class="text-end">
+                <a class="text-decoration-none text-dark" th:href="@{/lab6/package(page=0, sortBy='price', dir=${sortBy == 'price' ? reverseDir : 'asc'})}"> Học phí <span th:if="${sortBy == 'price'}" th:text="${dir == 'asc' ? '▲' : '▼'}"></span> </a>
+              </th>
+              <th class="text-center">
+                <a class="text-decoration-none text-dark" th:href="@{/lab6/package(page=0, sortBy='duration', dir=${sortBy == 'duration' ? reverseDir : 'asc'})}"> Phút <span th:if="${sortBy == 'duration'}" th:text="${dir == 'asc' ? '▲' : '▼'}"></span> </a>
+              </th>
+              <th class="text-center">Trạng thái</th>
+              <th class="text-end">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="p : ${pageData.content}">
+              <td th:text="${p.id}">1</td>
+              <td>
+                <div class="fw-semibold" th:text="${p.name}">Tên gói</div>
+                <div class="text-muted" th:text="${p.category != null ? p.category.name : '---'}">Loại</div>
+              </td>
+              <td class="text-end text-nowrap" th:text="${#numbers.formatDecimal(p.price, 0, 'POINT', 0, 'COMMA')} + ' đ'">0 đ</td>
+              <td class="text-center" th:text="${p.duration}">60</td>
+              <td class="text-center">
+                <span class="badge" th:classappend="${p.active} ? 'bg-success' : 'bg-secondary'" th:text="${p.active} ? 'Mở' : 'Ẩn'">Mở</span>
+              </td>
+              <td class="text-end text-nowrap">
+                <a th:href="@{/lab6/package/edit/{id}(id=${p.id}, page=${pageData.number}, sortBy=${sortBy}, dir=${dir})}" class="btn btn-outline-warning btn-sm">Sửa</a>
+                <a th:href="@{/lab6/package/delete/{id}(id=${p.id}, page=${pageData.number}, sortBy=${sortBy}, dir=${dir})}" onclick="return confirm('Xóa gói tư vấn này?');" class="btn btn-outline-danger btn-sm">Xóa</a>
+              </td>
+            </tr>
+            <tr th:if="${pageData.isEmpty()}">
+              <td colspan="6" class="text-center text-muted py-3">Không có gói tư vấn nào.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- THANH PHÂN TRANG (GIỮ NGUYÊN sortBy & dir) -->
+      <div class="card-footer bg-white d-flex justify-content-between align-items-center" th:if="${pageData.totalPages > 0}">
+        <span class="small text-muted" th:text="'Trang ' + (${pageData.number} + 1) + ' / ' + ${pageData.totalPages}">Trang 1 / 1</span>
+
+        <ul class="pagination pagination-sm mb-0">
+          <li class="page-item" th:classappend="${pageData.first} ? 'disabled'">
+            <a class="page-link" th:href="@{/lab6/package(page=0, sortBy=${sortBy}, dir=${dir})}">&laquo;</a>
+          </li>
+          <li class="page-item" th:classappend="${!pageData.hasPrevious()} ? 'disabled'">
+            <a class="page-link" th:href="@{/lab6/package(page=${pageData.number - 1}, sortBy=${sortBy}, dir=${dir})}">Trước</a>
+          </li>
+
+          <li class="page-item" th:each="i : ${#numbers.sequence(0, pageData.totalPages - 1)}" th:classappend="${i == pageData.number} ? 'active'">
+            <a class="page-link" th:href="@{/lab6/package(page=${i}, sortBy=${sortBy}, dir=${dir})}" th:text="${i + 1}">1</a>
+          </li>
+
+          <li class="page-item" th:classappend="${!pageData.hasNext()} ? 'disabled'">
+            <a class="page-link" th:href="@{/lab6/package(page=${pageData.number + 1}, sortBy=${sortBy}, dir=${dir})}">Sau</a>
+          </li>
+          <li class="page-item" th:classappend="${pageData.last} ? 'disabled'">
+            <a class="page-link" th:href="@{/lab6/package(page=${pageData.totalPages - 1}, sortBy=${sortBy}, dir=${dir})}">&raquo;</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </body>
+</html>
