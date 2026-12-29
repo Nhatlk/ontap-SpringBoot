@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/main-layout :: layout(~{::title}, ~{::main})}">
+  <head>
+    <title>Lab 8 - Khu vực bảo mật</title>
+  </head>
+  <body>
+    <main class="container py-4 flex-grow-1">
+      <div class="card border-0 shadow-sm p-4">
+        <div class="mb-2">
+          <span class="badge" th:classappend="${badgeClass}" th:text="${areaName}">Khu vực bảo mật</span>
+        </div>
+        <h4 class="fw-bold text-success">Truy cập hợp lệ qua AuthInterceptor!</h4>
+        <p class="mb-3">Xin chào <strong th:text="${session.currentUser.fullname}"></strong> — Username: <code th:text="${session.currentUser.username}"></code> — Vai trò: <strong th:text="${session.currentUser.role}"></strong>.</p>
+        <div class="d-flex gap-2">
+          <a th:href="@{/lab8/auth/login}" class="btn btn-outline-primary btn-sm">&larr; Về trang test Lab 8</a>
+          <a th:href="@{/lab8/auth/logout}" class="btn btn-outline-danger btn-sm">Đăng xuất</a>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

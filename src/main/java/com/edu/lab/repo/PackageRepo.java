@@ -16,6 +16,7 @@ import com.edu.lab.entity.ConsultationPackage;
 /**
  * CosultationPaackageRepo
  */
+
 public interface PackageRepo extends JpaRepository<ConsultationPackage, Integer>{
   /*
     "SELECT cp.id FROM ConsultationPackage cp where cp.category.id = :id"
@@ -41,7 +42,7 @@ public interface PackageRepo extends JpaRepository<ConsultationPackage, Integer>
   //NOTE-JPQL
   // ================= 2. JPQL (@Query) =================
     // Lọc động nhiều điều kiện + Phân trang (bỏ qua tham số nếu null/rỗng)
-  Page<ConsultationPackage> findByNameContainingIginoreCase(String keywork, Pageable page);
+  // Page<ConsultationPackage> findByNameContainingIginoreCase(String keywork, Pageable page);
 
     @Query("""
            SELECT p FROM ConsultationPackage p

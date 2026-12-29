@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/main-layout :: layout(~{::title}, ~{::main})}">
+  <head>
+    <title>Lab 8 - Mail Service &amp; @Scheduled</title>
+  </head>
+  <body>
+    <main class="container py-4 flex-grow-1">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="fw-bold text-primary mb-0">Lab 8: Gửi Email nền (@Scheduled Queue)</h3>
+        <span class="badge bg-warning text-dark fs-6" th:text="'Đang chờ trong hàng đợi: ' + ${queueSize} + ' mail'">Đang chờ: 0</span>
+      </div>
+
+      <div th:if="${msg}" class="alert alert-info py-2" th:text="${msg}"></div>
+
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-primary text-white fw-semibold">Soạn Email xác nhận đặt lịch tư vấn</div>
+        <div class="card-body">
+          <form th:action="@{/lab8/mail/send}" method="post">
+            <div class="mb-3">
+              <label class="form-label fw-semibold small">Người nhận (Email)</label>
+              <input type="email" name="to" required class="form-control" placeholder="student@fpt.edu.vn" />
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold small">Tiêu đề</label>
+              <input type="text" name="subject" required class="form-control" value="[CareerPath] Xác nhận đăng ký gói tư vấn" />
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold small">Nội dung (Hỗ trợ HTML)</label>
+              <textarea name="body" rows="4" required class="form-control">&lt;h3&gt;Chào bạn,&lt;/h3&gt;&lt;p&gt;Hệ thống &lt;b&gt;CareerPath Booking&lt;/b&gt; đã tiếp nhận lịch tư vấn của bạn.&lt;/p&gt;</textarea>
+            </div>
+            <div class="d-flex gap-2">
+              <button type="submit" name="mode" value="queue" class="btn btn-primary btn-sm">Đẩy vào Hàng đợi (@Scheduled)</button>
+              <button type="submit" name="mode" value="direct" class="btn btn-outline-secondary btn-sm">Gửi trực tiếp (Chờ phản hồi)</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>
