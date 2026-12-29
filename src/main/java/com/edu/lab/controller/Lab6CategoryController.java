@@ -48,7 +48,8 @@ public class Lab6CategoryController {
               return "redirect:/lab6/category";
             });
             /* 
-              NOTE-LAMBADA: Defined   
+              NOTE-LAMBADA :Supplier
+              
                               Supplier<String> randomCodeSuplier = () -> "code_" + Math.random();
                               String code = randomCodeSuplier.get()
               - ko nhận gì cả 

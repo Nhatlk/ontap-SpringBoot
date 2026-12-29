@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/main-layout :: layout(~{::title}, ~{::main})}">
+  <head>
+    <title>Lab 7 - Truy vấn nâng cao (DSL, JPQL, NamedQuery, Native SQL)</title>
+  </head>
+  <body>
+    <main class="container py-4 flex-grow-1">
+      <h3 class="fw-bold text-primary mb-3">Lab 7: Truy vấn nâng cao &amp; Báo cáo thống kê</h3>
+
+      <!-- THANH CHUYỂN 4 TAB (SERVER-SIDE) -->
+      <ul class="nav nav-pills mb-4 gap-2">
+        <li class="nav-item">
+          <a class="nav-link" th:classappend="${tab == 'search'} ? 'active' : 'bg-white border'" th:href="@{/lab7/index(tab='search')}">1. JPQL Lọc động &amp; Phân trang</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" th:classappend="${tab == 'dsl'} ? 'active' : 'bg-white border'" th:href="@{/lab7/index(tab='dsl')}">2. Query DSL</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" th:classappend="${tab == 'named-native'} ? 'active' : 'bg-white border'" th:href="@{/lab7/index(tab='named-native')}">3. @NamedQuery &amp; Native SQL</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" th:classappend="${tab == 'report'} ? 'active' : 'bg-white border'" th:href="@{/lab7/index(tab='report')}">4. Báo cáo GROUP BY</a>
+        </li>
+      </ul>
+
+      <!-- ==================== TAB 1: JPQL LỌC ĐỘNG + PHÂN TRANG ==================== -->
+      <div th:if="${tab == 'search'}">
+        <form th:action="@{/lab7/index}" method="get" class="card border-0 shadow-sm p-3 mb-4">
+          <input type="hidden" name="tab" value="search" />
+          <div class="row g-2 align-items-end">
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold mb-1">Từ khóa tên gói</label>
+              <input type="text" name="keyword" th:value="${keyword}" class="form-control form-control-sm" placeholder="VD: Java, CV, AWS..." />
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold mb-1">Loại tư vấn</label>
+              <select name="categoryId" class="form-select form-select-sm">
+                <option value="">-- Tất cả loại --</option>
+                <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}" th:selected="${c.id == categoryId}"></option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <label class="form-label small fw-semibold mb-1">Giá từ</label>
+              <input type="number" name="minPrice" th:value="${minPrice}" class="form-control form-control-sm" placeholder="0" />
+            </div>
+            <div class="col-md-2">
+              <label class="form-label small fw-semibold mb-1">Đến giá</label>
+              <input type="number" name="maxPrice" th:value="${maxPrice}" class="form-control form-control-sm" placeholder="1200000" />
+            </div>
+            <div class="col-md-2">
+              <label class="form-label small fw-semibold mb-1">Trạng thái</label>
+              <select name="active" class="form-select form-select-sm">
+                <option value="" th:selected="${active == null}">Tất cả</option>
+                <option value="true" th:selected="${active == true}">Đang mở</option>
+                <option value="false" th:selected="${active == false}">Đang ẩn</option>
+              </select>
+            </div>
+          </div>
+          <div class="row g-2 mt-2 align-items-center">
+            <div class="col-auto">
+              <select name="sortBy" class="form-select form-select-sm">
+                <option value="price" th:selected="${sortBy == 'price'}">Sắp xếp: Học phí</option>
+                <option value="name" th:selected="${sortBy == 'name'}">Sắp xếp: Tên gói</option>
+                <option value="duration" th:selected="${sortBy == 'duration'}">Sắp xếp: Thời lượng</option>
+                <option value="id" th:selected="${sortBy == 'id'}">Sắp xếp: ID</option>
+              </select>
+            </div>
+            <div class="col-auto">
+              <select name="dir" class="form-select form-select-sm">
+                <option value="asc" th:selected="${dir == 'asc'}">Tăng dần (ASC)</option>
+                <option value="desc" th:selected="${dir == 'desc'}">Giảm dần (DESC)</option>
+              </select>
+            </div>
+            <div class="col-auto ms-auto">
+              <button type="submit" class="btn btn-primary btn-sm">Lọc dữ liệu</button>
+              <a th:href="@{/lab7/index(tab='search')}" class="btn btn-outline-secondary btn-sm">Xóa lọc</a>
+            </div>
+          </div>
+        </form>
+
+        <div class="card border-0 shadow-sm">
+          <div class="card-header bg-dark text-white d-flex justify-content-between">
+            <span class="fw-semibold">Kết quả truy vấn JPQL (@Query searchAdvanced)</span>
+            <span class="badge bg-info text-dark" th:text="'Tìm thấy ' + ${pageData.totalElements} + ' gói'">0</span>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 small">
+              <thead class="table-light">
+                <tr>
+                  <th>ID</th>
+                  <th>Tên gói tư vấn</th>
+                  <th>Loại tư vấn</th>
+                  <th class="text-end">Học phí</th>
+                  <th class="text-center">Thời lượng</th>
+                  <th class="text-center">Trạng thái</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="p : ${pageData.content}">
+                  <td th:text="${p.id}">1</td>
+                  <td class="fw-semibold" th:text="${p.name}">Tên</td>
+                  <td th:text="${p.category.name}">Loại</td>
+                  <td class="text-end" th:text="${#numbers.formatDecimal(p.price, 0, 'POINT', 0, 'COMMA')} + ' đ'">0 đ</td>
+                  <td class="text-center" th:text="${p.duration + ' phút'}">60 phút</td>
+                  <td class="text-center">
+                    <span class="badge" th:classappend="${p.active} ? 'bg-success' : 'bg-secondary'" th:text="${p.active} ? 'Mở' : 'Ẩn'">Mở</span>
+                  </td>
+                </tr>
+                <tr th:if="${pageData.isEmpty()}">
+                  <td colspan="6" class="text-center text-muted py-4">Không có gói nào khớp điều kiện lọc.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- PHÂN TRANG GIỮ NGUYÊN TOÀN BỘ THAM SỐ LỌC -->
+          <div class="card-footer bg-white d-flex justify-content-between align-items-center" th:if="${pageData.totalPages > 0}">
+            <span class="small text-muted" th:text="'Trang ' + (${pageData.number} + 1) + ' / ' + ${pageData.totalPages}"></span>
+            <ul class="pagination pagination-sm mb-0">
+              <li class="page-item" th:each="i : ${#numbers.sequence(0, pageData.totalPages - 1)}" th:classappend="${i == pageData.number} ? 'active'">
+                <a class="page-link" th:href="@{/lab7/index(tab='search', page=${i}, keyword=${keyword}, categoryId=${categoryId}, minPrice=${minPrice}, maxPrice=${maxPrice}, active=${active}, sortBy=${sortBy}, dir=${dir})}" th:text="${i + 1}">1</a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 2: QUERY DSL ==================== -->
+      <div th:if="${tab == 'dsl'}" class="row g-4">
+        <div class="col-lg-8">
+          <div class="card border-0 shadow-sm">
+            <div class="card-header bg-primary text-white fw-semibold">DSL: findByPriceBetweenOrderByPriceAsc(min, max)</div>
+            <div class="card-body">
+              <form th:action="@{/lab7/index}" method="get" class="row g-2 mb-3 align-items-end">
+                <input type="hidden" name="tab" value="dsl" />
+                <div class="col-md-4">
+                  <label class="form-label small fw-semibold mb-1">Giá tối thiểu</label>
+                  <input type="number" name="dslMin" th:value="${dslMin}" class="form-control form-control-sm" />
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label small fw-semibold mb-1">Giá tối đa</label>
+                  <input type="number" name="dslMax" th:value="${dslMax}" class="form-control form-control-sm" />
+                </div>
+                <div class="col-md-4">
+                  <button type="submit" class="btn btn-primary btn-sm w-100">Chạy Query DSL</button>
+                </div>
+              </form>
+              <table class="table table-sm table-hover mb-0 small">
+                <thead class="table-light">
+                  <tr>
+                    <th>Tên gói</th>
+                    <th>Loại</th>
+                    <th class="text-end">Học phí</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr th:each="p : ${dslPriceList}">
+                    <td class="fw-semibold" th:text="${p.name}"></td>
+                    <td th:text="${p.category.name}"></td>
+                    <td class="text-end" th:text="${#numbers.formatDecimal(p.price, 0, 'POINT', 0, 'COMMA')} + ' đ'"></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-4">
+          <div class="card border-0 shadow-sm mb-3 p-3 bg-success-subtle">
+            <div class="small text-muted">DSL: countByActiveTrue()</div>
+            <div class="fs-4 fw-bold text-success" th:text="${activeCount + ' gói đang mở'}">0</div>
+          </div>
+          <div class="card border-0 shadow-sm">
+            <div class="card-header bg-secondary text-white fw-semibold small">DSL: findByActive(false) — Các gói đang ẩn</div>
+            <ul class="list-group list-group-flush small">
+              <li class="list-group-item d-flex justify-content-between" th:each="p : ${inactiveList}">
+                <span th:text="${p.name}"></span>
+                <span class="text-muted" th:text="${#numbers.formatDecimal(p.price, 0, 'POINT', 0, 'COMMA')} + ' đ'"></span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 3: @NamedQuery & NATIVE SQL ==================== -->
+      <div th:if="${tab == 'named-native'}" class="row g-4">
+        <div class="col-lg-6">
+          <div class="card border-0 shadow-sm">
+            <div class="card-header bg-info text-dark fw-semibold">@NamedQuery: Gói đang mở có thời lượng &ge; <span th:text="${minDuration}">90</span> phút</div>
+            <div class="card-body">
+              <form th:action="@{/lab7/index}" method="get" class="input-group input-group-sm mb-3">
+                <input type="hidden" name="tab" value="named-native" />
+                <span class="input-group-text">Thời lượng tối thiểu (phút)</span>
+                <input type="number" name="minDuration" th:value="${minDuration}" class="form-control" />
+                <button type="submit" class="btn btn-info">Tìm</button>
+              </form>
+              <table class="table table-sm mb-0 small">
+                <thead class="table-light">
+                  <tr>
+                    <th>Tên gói</th>
+                    <th class="text-center">Phút</th>
+                    <th class="text-end">Học phí</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr th:each="p : ${namedList}">
+                    <td th:text="${p.name}"></td>
+                    <td class="text-center fw-bold" th:text="${p.duration}"></td>
+                    <td class="text-end" th:text="${#numbers.formatDecimal(p.price, 0, 'POINT', 0, 'COMMA')} + ' đ'"></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-6">
+          <div class="card border-0 shadow-sm">
+            <div class="card-header bg-dark text-white fw-semibold">Native SQL (TOP 5 SQL Server): Top 5 gói đắt nhất đang mở</div>
+            <div class="card-body p-0">
+              <table class="table table-sm table-hover mb-0 small">
+                <thead class="table-light">
+                  <tr>
+                    <th>#</th>
+                    <th>Tên gói</th>
+                    <th class="text-end">Học phí</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr th:each="p, st : ${top5NativeList}">
+                    <td th:text="${st.count}">1</td>
+                    <td class="fw-semibold" th:text="${p.name}"></td>
+                    <td class="text-end text-danger fw-bold" th:text="${#numbers.formatDecimal(p.price, 0, 'POINT', 0, 'COMMA')} + ' đ'"></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 4: BÁO CÁO TỔNG HỢP (GROUP BY) ==================== -->
+      <div th:if="${tab == 'report'}" class="row g-4">
+        <div class="col-12">
+          <div class="card border-0 shadow-sm">
+            <div class="card-header bg-primary text-white fw-semibold">JPQL GROUP BY (CategoryReport Projection): Thống kê gói theo Loại tư vấn</div>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0 small">
+                <thead class="table-light">
+                  <tr>
+                    <th>Loại tư vấn</th>
+                    <th class="text-center">Số lượng gói</th>
+                    <th class="text-end">Tổng giá trị</th>
+                    <th class="text-end">Thấp nhất</th>
+                    <th class="text-end">Cao nhất</th>
+                    <th class="text-end">Trung bình</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr th:each="r : ${categoryReports}">
+                    <td class="fw-semibold" th:text="${r.categoryName}"></td>
+                    <td class="text-center"><span class="badge bg-primary" th:text="${r.packageCount}"></span></td>
+                    <td class="text-end fw-bold text-danger" th:text="${#numbers.formatDecimal(r.totalPrice, 0, 'POINT', 0, 'COMMA')} + ' đ'"></td>
+                    <td class="text-end" th:text="${#numbers.formatDecimal(r.minPrice, 0, 'POINT', 0, 'COMMA')} + ' đ'"></td>
+                    <td class="text-end" th:text="${#numbers.formatDecimal(r.maxPrice, 0, 'POINT', 0, 'COMMA')} + ' đ'"></td>
+                    <td class="text-end" th:text="${#numbers.formatDecimal(r.avgPrice, 0, 'POINT', 0, 'COMMA')} + ' đ'"></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12">
+          <div class="card border-0 shadow-sm">
+            <div class="card-header bg-dark text-white fw-semibold">Native SQL CASE WHEN (PriceSegmentReport Projection): Thống kê theo phân khúc học phí</div>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0 small">
+                <thead class="table-light">
+                  <tr>
+                    <th>Phân khúc giá</th>
+                    <th class="text-center">Số gói</th>
+                    <th class="text-end">Học phí trung bình</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr th:each="s : ${segmentReports}">
+                    <td class="fw-semibold" th:text="${s.segment}"></td>
+                    <td class="text-center"><span class="badge bg-secondary" th:text="${s.packageCount}"></span></td>
+                    <td class="text-end fw-bold" th:text="${#numbers.formatDecimal(s.avgPrice, 0, 'POINT', 0, 'COMMA')} + ' đ'"></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

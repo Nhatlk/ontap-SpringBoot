@@ -15,6 +15,10 @@ import java.math.BigDecimal;
 @AllArgsConstructor
 @Entity
 @Table(name = "ConsultationPackages")
+@NamedQuery(
+    name = "ConsultationPackage.findActiveByDuration",
+    query="SELECT p FROM ConsultationPackage p WHERE p.active = true AND p.duration >= :minDuration ORDER BY p.duration DESC, p.price ASC"
+)
 public class ConsultationPackage {
 
     @Id
@@ -51,3 +55,13 @@ public class ConsultationPackage {
     @Column(name = "active", nullable = false)
     private Boolean active = true;
 }
+
+    // NOTE-NAMEQUERY: anno của JPA
+    // @NamedQuery là một annotation của JPA dùng để định nghĩa sẵn các câu truy vấn JPQL cố định, có đặt tên ngay trên class Entity, giúp biên dịch trước câu lệnh lúc khởi động ứng dụng và tái sử dụng ở nhiều nơi.
+
+    // NOTE-NAMEQUERY: Tại sao lại dùng @NamedQuery? (Lợi ích chính)
+
+    // • Bắt lỗi cú pháp ngay lúc khởi động (Fail-fast): Khi chạy ứng dụng Spring Boot, Hibernate sẽ quét và biên dịch toàn bộ các @NamedQuery ngay lập tức. Nếu bạn gõ sai tên field (ví dụ p.duraton) hay sai cú pháp JPQL, app sẽ báo lỗi ngay lúc start chứ không đợi đến lúc người dùng bấm gọi API mới sập.
+    // • Tối ưu hiệu năng nhẹ: Vì câu JPQL đã được dịch sẵn sang cây cú pháp SQL ngay từ đầu nên khi gọi tới, hệ thống không tốn thời gian phân tích lại chuỗi query.
+    // • Tái sử dụng gọn gàng: Đặt tên một lần ở Entity (theo chuẩn TênEntity.tênHàm), bên Repository chỉ cần khai báo đúng tên hàm đó là Spring Data JPA tự động hiểu và khớp vào câu query.
+

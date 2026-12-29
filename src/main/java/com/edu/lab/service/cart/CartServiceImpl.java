@@ -62,12 +62,12 @@ public class CartServiceImpl implements CartService {
     @Override
     public BigDecimal getTotalAmount(){
       return items.values().stream() // NOTE items.values(), hàm này trả về một Collection<CartItemDto>
-            .map(CartItemDto::price) // NOTE-LAMBADA  Method Reference (Tham chiếu phương thức). Nó là cách viết rút gọn của Lambda Expression khi biểu thức Lambda đó chỉ làm đúng một việc duy nhất là gọi lại một hàm có sẵn.
-            // NOTE => lấy hết price trong cái list này ra 
+            .map(CartItemDto::price) // NOTE-LAMBADA :Method Reference (Tham chiếu phương thức). Nó là cách viết rút gọn của Lambda Expression khi biểu thức Lambda đó chỉ làm đúng một việc duy nhất là gọi lại một hàm có sẵn.
+            // => lấy hết price trong cái list này ra 
             .reduce(BigDecimal.ZERO,BigDecimal::add); 
-            // NOTE-BIGDECEMAL để cộng các price lại thì không dùng toán tử + dược vì BigDecimal là Object => use add() 
-            // NOTE-REDUCE reduce này giống JS chỉ khác ở thứ tự truyền tham số 
-            // NOTE Trong JavaScript: Truyền hàm xử lý trước, giá trị khởi tạo (0) đặt ở cuối
-            // NOTE-BIGDECEMAL Trong Java: Truyền giá trị khởi tạo (BigDecimal.ZERO) ở đầu, hàm xử lý đặt ở sau:
+            // NOTE-BIGDECEMAL: để cộng các price lại thì không dùng toán tử + dược vì BigDecimal là Object => use add() 
+            // NOTE-REDUCE: reduce này giống JS chỉ khác ở thứ tự truyền tham số 
+            // NOTE-REDUCE: Trong JavaScript Truyền hàm xử lý trước, giá trị khởi tạo (0) đặt ở cuối
+            // NOTE-BIGDECEMAL: Truyền giá trị khởi tạo (BigDecimal.ZERO) ở đầu, hàm xử lý đặt ở sau:
     }
 }

@@ -52,8 +52,7 @@ public class Lab6PackageController {
   public List<ConsultationCategory> populateCategories(){
     return categoryRepo.findAll(Sort.by("name").ascending());
   }
-  /*
-    NOTE-Sort
+  /*NOTE-SORT: Spring Data JPA cung cấp sẵn hàm nạp chồng **findAll(Sort)** trả về `List
     Vì `CategoryRepo` kế thừa `JpaRepository` (mà `JpaRepository` lại kế thừa từ `PagingAndSortingRepository`), nên ngoài `findAll()` không tham số, Spring Data JPA cung cấp sẵn hàm nạp chồng **findAll(Sort)** trả về `List
     - Sort.by("name") -> name là thuộc tính bên trong Entity `ConsultationCategory`
   */
@@ -151,11 +150,9 @@ public class Lab6PackageController {
         model.addAttribute("dir", direction.name().toLowerCase());
         model.addAttribute("reverseDir", direction == Direction.ASC ? "desc" : "asc");
     }
-    /*
-    NOTE-Sort
-    Sort.by(): bắt buộc phải khớp với tên thuộc tính trong entity
+    /*NOTE-SORT: Sort.by(): bắt buộc phải khớp với tên thuộc tính trong entity
 
-    NOTE-Pageable
+    NOTE-PAGEABLE
     PageRequest: có 3 tham số
     - pageNumber: số thứ tự của trang muốn lấy, Trang 1 ngoài giao diện tương ứng với chỉ mục `0` ở backend
       + Hàm `Math.max(0, page)` giúp chặn trường hợp URL truyền số trang âm.
